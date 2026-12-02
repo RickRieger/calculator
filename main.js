@@ -10,13 +10,16 @@ let result = '';   // the last answer, so a new operation can continue from it
 
 const screen = document.querySelector('#screen');
 
-// Show the number being typed: the second one once it has started,
-// otherwise the first
+// Show what's being typed: the second number once it has started;
+// otherwise the first number, followed by the operation if one is chosen
+// (so after 5 + the screen says "5 +" instead of looking like nothing happened)
 function updateScreen() {
-  if (firstNumber && !secondNumber) {
-    screen.innerText = firstNumber;
-  } else {
+  if (secondNumber !== '') {
     screen.innerText = secondNumber;
+  } else if (operation !== '') {
+    screen.innerText = `${formatNumber(Number(firstNumber))} ${operation}`;
+  } else {
+    screen.innerText = firstNumber;
   }
 }
 
@@ -34,17 +37,24 @@ function handleDigit(digit) {
   updateScreen();
 }
 
-// Only one decimal point per number: 1.2.3 is not a number
+// Only one decimal point per number: 1.2.3 is not a number.
+// A number that starts with the point gets a 0 in front (.5 becomes 0.5).
+function addDecimalPoint(number) {
+  if (number === '') {
+    return '0.';
+  }
+  if (String(number).includes('.')) {
+    return number;
+  }
+  return number + '.';
+}
+
 function handleDecimal() {
   result = '';
   if (operation !== '') {
-    if (!String(secondNumber).includes('.')) {
-      secondNumber += '.';
-    }
+    secondNumber = addDecimalPoint(secondNumber);
   } else {
-    if (!String(firstNumber).includes('.')) {
-      firstNumber += '.';
-    }
+    firstNumber = addDecimalPoint(firstNumber);
   }
   updateScreen();
 }
@@ -53,10 +63,14 @@ function handleDecimal() {
 function handleOperation(newOperation) {
   // Both numbers entered (as in 2 + 3, then -): work out the answer so
   // far, and continue from it with the new operation
-  if (firstNumber && secondNumber) {
+  if (firstNumber !== '' && secondNumber !== '') {
     calculate();
+    if (result === '') {
+      return;   // dividing by zero: calculate() showed the message and reset
+    }
     firstNumber = result;
     operation = newOperation;
+    updateScreen();
     return;
   }
 
@@ -91,6 +105,14 @@ function clearScreen() {
   result = '';
 }
 
+// Computers store decimals in binary, so 0.1 + 0.2 comes out as
+// 0.30000000000000004. Showing 12 significant digits displays 0.3.
+// Only the display is rounded; the full value is kept for the next step,
+// so 1 / 3 x 3 still comes out as 1.
+function formatNumber(number) {
+  return String(Number(number.toPrecision(12)));
+}
+
 // Work out firstNumber (operation) secondNumber, store and show it
 function calculate() {
   const a = Number(firstNumber);
@@ -104,10 +126,15 @@ function calculate() {
   } else if (operation === 'x') {
     result = a * b;
   } else if (operation === '/') {
+    if (b === 0) {
+      clearScreen();
+      screen.innerText = "Can't divide by 0";
+      return;
+    }
     result = a / b;
   }
 
-  screen.innerText = result;
+  screen.innerText = formatNumber(result);
 }
 
 // ----- Event listeners -----
