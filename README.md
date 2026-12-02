@@ -134,6 +134,10 @@ function handleDigit(digit) {
 
 *Why:* the calculator sat in a fixed **800 × 1000** box with 50px text on every element, so on a phone the page scrolled both ways. The buttons are now a **CSS grid**. The calculator is its old size (560 × 750) on a big screen and shrinks to fit a small one, with text sizes that follow its width. The colors, rounded shape, glow and button shadows are the same as before. I compared screenshots of the old and new versions on desktop, and checked at 375px wide: no scrolling, and `=` lines up under `÷`. I also removed CSS for form elements the page doesn't have, and a `.vscode` debugger setting.
 
+**9. Version tags on the script and stylesheet links**
+
+*Why:* browsers keep GitHub Pages files for up to 10 minutes. Right after this update, a returning visitor could get the new page with the **old** `main.js`, which still gave the old wrong answers. The links are now `main.js?v=2026-12-02` and `style.css?v=2026-12-02`. Changing that date makes browsers fetch the new files right away.
+
 ### 2022-06-06 (my earlier update)
 
 - Made a second operator calculate the answer so far ("calculate after operation is clicked more than once").
