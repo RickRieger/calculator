@@ -1,58 +1,78 @@
+/* Same look as before (colors, rounded body, glow, button shadows), but
+   laid out with CSS grid and sized to the screen, so it fits a phone as
+   well as a desktop. On a large screen it's the same 560 x 750 size. */
+
 * {
-  font-size: 50px;
+  box-sizing: border-box;
 }
 
 body {
-  background-color: rgb(47, 47, 47);
+  margin: 0;
+  min-height: 100vh;
+  padding: 16px;
+  display: flex;
   align-items: center;
+  justify-content: center;
+  background-color: rgb(47, 47, 47);
+  font-family: Arial, Helvetica, sans-serif;
 }
 
 #container {
-  height: 1000px;
-  width: 800px;
-  background-color: rgb(47, 47, 47);
+  width: 100%;
   display: flex;
-  margin: auto;
+  justify-content: center;
 }
 
 #calculator {
-  height: 75%;
-  width: 70%;
-  background-color: rgb(167, 245, 248);
-  margin: auto;
-  border-radius: 100px;
+  /* As wide as fits, up to 560px, and never taller than the window */
+  width: min(560px, 100%, calc((100vh - 32px) * 560 / 750));
+  aspect-ratio: 560 / 750;
+  padding: 9% 7% 11%;
   display: flex;
   flex-direction: column;
-  flex-wrap: wrap;
+  gap: 6%;
+  background-color: rgb(167, 245, 248);
+  border-radius: 18%  / 13.4%;
   border: 3px solid black;
   box-shadow: rgba(67, 214, 255, 0.781) 0px 22px 70px 4px;
+  /* Text sizes below are a share of the calculator's width */
+  container-type: inline-size;
 }
 
 #screen {
-  height: 15%;
-  width: 85%;
-  background-color: rgb(77, 77, 77);
-  margin: auto;
-  margin-top: 60px;
-  border-radius: 20px;
-  color: rgb(240, 240, 240);
-  font-size: 1rem;
+  height: 18%;
+  padding: 0 4cqi;
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  padding: 10px;
+  overflow: hidden;
+  background-color: rgb(77, 77, 77);
+  border-radius: 20px;
+  color: rgb(240, 240, 240);
+  font-size: 9cqi;
+  white-space: nowrap;
 }
 
+/* Four columns, five rows. The buttons are listed column by column in
+   the HTML (+ 7 4 1 0, then - 8 5 2 ., ...), so they flow down each
+   column; = fills the last column under the divide button. */
 #button_container {
-  display: flex;
-  flex-direction: column;
-  flex-wrap: wrap;
-  width: 90%;
-  height: 60%;
-  justify-content: space-around;
-  align-items: center;
-  margin: auto;
-  margin-bottom: 80px;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  grid-auto-flow: column;
+  gap: 5cqi 8cqi;
+  padding: 0 3cqi;
+}
+
+button {
+  border: none;
+  border-radius: 20px;
+  font-family: inherit;
+  font-size: 10cqi;
+  box-shadow: 0px 6px 0px #2b638f;
+  cursor: pointer;
 }
 
 /* .pressed is added briefly when a key is typed (see main.js) */
@@ -63,52 +83,22 @@ button.pressed {
   color: blanchedalmond;
 }
 
+/* A clear outline for whichever button the keyboard's Tab key is on */
+button:focus-visible {
+  outline: 4px solid black;
+  outline-offset: 3px;
+}
+
 .buttons {
-  width: 15%;
-  height: 15%;
-  border-radius: 20px;
   background-color: rgb(18, 216, 223);
-  margin: 2%;
-  box-shadow: 0px 6px 0px #2b638f;
 }
 
 .topRowButtons {
-  width: 15%;
-  height: 15%;
-  border-radius: 20px;
   background-color: rgb(12, 12, 249);
-  margin: 2%;
   color: rgb(144, 145, 147);
-  box-shadow: 0px 6px 0px #2b638f;
 }
 
 .equalButton {
-  width: 15%;
-  height: 75.5%;
-  border-radius: 20px;
+  grid-row: span 4;
   background-color: orange;
-  margin: 2%;
-  box-shadow: 0px 6px 0px #2b638f;
-}
-
-input {
-  display: none;
-}
-
-label {
-  color: #09c;
-  cursor: pointer;
-}
-
-input:checked ~ div {
-  color: green;
-}
-input:checked ~ div {
-  color: green;
-}
-input:checked + div {
-  color: red;
-}
-input:checked + div {
-  color: red;
 }
