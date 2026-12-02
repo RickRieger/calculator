@@ -167,6 +167,7 @@ function handleDecimal() {
 function handleAddition() {
   if (firstNumber && secondNumber) {
     calcResult();
+    operation = '+'; // the answer so far, then this new operation
     return;
   }
 
@@ -183,6 +184,7 @@ function handleAddition() {
 function handleSubtraction() {
   if (firstNumber && secondNumber) {
     calcResult();
+    operation = '-'; // the answer so far, then this new operation
     return;
   }
   if (result !== '') {
@@ -198,6 +200,7 @@ function handleSubtraction() {
 function handleDivision() {
   if (firstNumber && secondNumber) {
     calcResult();
+    operation = '/'; // the answer so far, then this new operation
     return;
   }
   if (result !== '') {
@@ -212,6 +215,7 @@ function handleDivision() {
 function handleMultiplication() {
   if (firstNumber && secondNumber) {
     calcResult();
+    operation = 'x'; // the answer so far, then this new operation
     return;
   }
   if (result !== '') {
