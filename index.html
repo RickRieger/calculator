@@ -5,30 +5,30 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="style.css" />
-    <title>Document</title>
+    <title>Calculator</title>
   </head>
   <body>
     <div id="container">
       <div id="calculator">
-        <div id="screen"></div>
+        <div id="screen" role="status" aria-live="polite"></div>
         <div id="button_container">
-          <button class="topRowButtons" id="add">+</button>
+          <button class="topRowButtons" id="add" aria-label="plus">+</button>
           <button class="buttons" id="seven">7</button>
           <button class="buttons" id="four">4</button>
           <button class="buttons" id="one">1</button>
           <button class="buttons" id="zero">0</button>
-          <button class="topRowButtons" id="subtract">-</button>
+          <button class="topRowButtons" id="subtract" aria-label="minus">−</button>
           <button class="buttons" id="eight">8</button>
           <button class="buttons" id="five">5</button>
           <button class="buttons" id="two">2</button>
-          <button class="buttons" id="decimal">.</button>
-          <button class="topRowButtons" id="multiply">x</button>
+          <button class="buttons" id="decimal" aria-label="decimal point">.</button>
+          <button class="topRowButtons" id="multiply" aria-label="times">×</button>
           <button class="buttons" id="nine">9</button>
           <button class="buttons" id="six">6</button>
           <button class="buttons" id="three">3</button>
-          <button class="buttons" id="clear">c</button>
-          <button class="topRowButtons" id="divide">/</button>
-          <button class="equalButton" id="equal">=</button>
+          <button class="buttons" id="clear" aria-label="clear">C</button>
+          <button class="topRowButtons" id="divide" aria-label="divided by">÷</button>
+          <button class="equalButton" id="equal" aria-label="equals">=</button>
         </div>
       </div>
     </div>

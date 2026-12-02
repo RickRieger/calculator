@@ -10,6 +10,9 @@ let result = '';   // the last answer, so a new operation can continue from it
 
 const screen = document.querySelector('#screen');
 
+// How each operation is shown on the screen (matching the buttons)
+const SYMBOLS = { '+': '+', '-': '−', x: '×', '/': '÷' };
+
 // Show what's being typed: the second number once it has started;
 // otherwise the first number, followed by the operation if one is chosen
 // (so after 5 + the screen says "5 +" instead of looking like nothing happened)
@@ -17,7 +20,7 @@ function updateScreen() {
   if (secondNumber !== '') {
     screen.innerText = secondNumber;
   } else if (operation !== '') {
-    screen.innerText = `${formatNumber(Number(firstNumber))} ${operation}`;
+    screen.innerText = `${formatNumber(Number(firstNumber))} ${SYMBOLS[operation]}`;
   } else {
     screen.innerText = firstNumber;
   }
@@ -96,7 +99,17 @@ function handleEqual() {
   operation = '';
 }
 
-// c
+// Backspace key: remove the last character of the number being typed
+function handleBackspace() {
+  if (secondNumber !== '') {
+    secondNumber = secondNumber.slice(0, -1);
+  } else if (operation === '' && typeof firstNumber === 'string') {
+    firstNumber = firstNumber.slice(0, -1);
+  }
+  updateScreen();
+}
+
+// C
 function clearScreen() {
   screen.innerText = '';
   firstNumber = '';
@@ -160,3 +173,42 @@ for (const [id, symbol] of Object.entries(operationButtons)) {
 document.getElementById('decimal').addEventListener('click', handleDecimal);
 document.getElementById('clear').addEventListener('click', clearScreen);
 document.getElementById('equal').addEventListener('click', handleEqual);
+
+// ----- Keyboard (added in 2026) -----
+// Type with the keyboard as well as clicking. Each key "presses" the
+// matching on-screen button, so it lights up the same way.
+
+const KEY_TO_BUTTON = {
+  '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four',
+  '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine',
+  '.': 'decimal', ',': 'decimal',
+  '+': 'add', '-': 'subtract', '*': 'multiply', 'x': 'multiply', 'X': 'multiply', '/': 'divide',
+  'Enter': 'equal', '=': 'equal',
+  'Escape': 'clear', 'c': 'clear', 'C': 'clear',
+};
+
+function handleKeyDown(event) {
+  if (event.ctrlKey || event.metaKey || event.altKey) {
+    return;
+  }
+  if (event.key === 'Backspace') {
+    event.preventDefault();
+    handleBackspace();
+    return;
+  }
+  const id = KEY_TO_BUTTON[event.key];
+  if (!id) {
+    return;
+  }
+  // Stop / from opening the browser's quick find, and Enter from also
+  // pressing whichever button has focus
+  event.preventDefault();
+  const button = document.getElementById(id);
+  button.click();
+  button.classList.add('pressed');
+  setTimeout(function () {
+    button.classList.remove('pressed');
+  }, 120);
+}
+
+document.addEventListener('keydown', handleKeyDown);
