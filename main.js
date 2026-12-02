@@ -1,262 +1,135 @@
-// My version of Sensei's approach (Alex Crist)
-
-// One approach is to store our two numbers and one operation as strings so that
-// we can easily add characters as the user presses buttons
+// My version of the instructor's approach.
+//
+// The two numbers and the operation are stored as strings, so pressing a
+// button just adds a character to the end of the number being typed.
 
 let firstNumber = '';
 let secondNumber = '';
 let operation = '';
-let result = '';
+let result = '';   // the last answer, so a new operation can continue from it
 
-// Updates the screen based on `firstNumber`, `operation`, and `secondNumber`
+const screen = document.querySelector('#screen');
+
+// How each operation is shown on the screen (matching the buttons)
+const SYMBOLS = { '+': '+', '-': '−', x: '×', '/': '÷' };
+
+// Show what's being typed: the second number once it has started;
+// otherwise the first number, followed by the operation if one is chosen
+// (so after 5 + the screen says "5 +" instead of looking like nothing happened)
 function updateScreen() {
-  if (firstNumber && !secondNumber) {
-    document.querySelector('#screen').innerText = firstNumber;
+  if (secondNumber !== '') {
+    screen.innerText = secondNumber;
+  } else if (operation !== '') {
+    screen.innerText = `${formatNumber(Number(firstNumber))} ${SYMBOLS[operation]}`;
   } else {
-    document.querySelector('#screen').innerText = secondNumber;
+    screen.innerText = firstNumber;
   }
 }
 
-// Query selectors that grab the beautiful buttons in our calculator
+// ----- Buttons -----
 
-const one = document.querySelector('#one');
-const two = document.querySelector('#two');
-const three = document.querySelector('#three');
-const four = document.querySelector('#four');
-const five = document.querySelector('#five');
-const six = document.querySelector('#six');
-const seven = document.querySelector('#seven');
-const eight = document.querySelector('#eight');
-const nine = document.querySelector('#nine');
-const zero = document.querySelector('#zero');
-const add = document.querySelector('#add');
-const subtract = document.querySelector('#subtract');
-const multiply = document.querySelector('#multiply');
-const divide = document.querySelector('#divide');
-const decimal = document.querySelector('#decimal');
-const clear = document.querySelector('#clear');
-const equal = document.querySelector('#equal');
-
-// Functions for each number button and the decimal button.(0-9)
-
-function handleNumberOne() {
-  //if statement to ensure the second number considered
-  //for evaluation can be updated for calculation
-  if (operation !== '') {
-    secondNumber += '1';
-    updateScreen();
-  } else {
-    firstNumber += '1';
-    updateScreen();
-  }
-}
-
-function handleNumberTwo() {
+// A digit (0-9) or the decimal point: add it to the end of the number
+// being typed. That's the second number once an operation is chosen.
+function handleDigit(digit) {
   result = '';
   if (operation !== '') {
-    secondNumber += '2';
-    updateScreen();
+    secondNumber += digit;
   } else {
-    firstNumber += '2';
-    updateScreen();
+    firstNumber += digit;
   }
+  updateScreen();
 }
 
-function handleNumberThree() {
-  result = '';
-  if (operation !== '') {
-    secondNumber += '3';
-    updateScreen();
-  } else {
-    firstNumber += '3';
-    updateScreen();
+// Only one decimal point per number: 1.2.3 is not a number.
+// A number that starts with the point gets a 0 in front (.5 becomes 0.5).
+function addDecimalPoint(number) {
+  if (number === '') {
+    return '0.';
   }
-}
-
-function handleNumberFour() {
-  result = '';
-  if (operation !== '') {
-    secondNumber += '4';
-    updateScreen();
-  } else {
-    firstNumber += '4';
-    updateScreen();
+  if (String(number).includes('.')) {
+    return number;
   }
-}
-
-function handleNumberFive() {
-  result = '';
-  if (operation !== '') {
-    secondNumber += '5';
-    updateScreen();
-  } else {
-    firstNumber += '5';
-    updateScreen();
-  }
-}
-
-function handleNumberSix() {
-  result = '';
-  if (operation !== '') {
-    secondNumber += '6';
-    updateScreen();
-  } else {
-    firstNumber += '6';
-    updateScreen();
-  }
-}
-
-function handleNumberSeven() {
-  result = '';
-  if (operation !== '') {
-    secondNumber += '7';
-    updateScreen();
-  } else {
-    firstNumber += '7';
-    updateScreen();
-  }
-}
-
-function handleNumberEight() {
-  result = '';
-  if (operation !== '') {
-    secondNumber += '8';
-    updateScreen();
-  } else {
-    firstNumber += '8';
-    updateScreen();
-  }
-}
-
-function handleNumberNine() {
-  result = '';
-  if (operation !== '') {
-    secondNumber += '9';
-    updateScreen();
-  } else {
-    firstNumber += '9';
-    updateScreen();
-  }
-}
-
-function handleNumberZero() {
-  result = '';
-  if (operation !== '') {
-    secondNumber += '0';
-    updateScreen();
-  } else {
-    firstNumber += '0';
-    updateScreen();
-  }
+  return number + '.';
 }
 
 function handleDecimal() {
+  result = '';
   if (operation !== '') {
-    secondNumber += '.';
-    updateScreen();
+    secondNumber = addDecimalPoint(secondNumber);
   } else {
-    firstNumber += '.';
+    firstNumber = addDecimalPoint(firstNumber);
+  }
+  updateScreen();
+}
+
+// +, -, x or /
+function handleOperation(newOperation) {
+  // Both numbers entered (as in 2 + 3, then -): work out the answer so
+  // far, and continue from it with the new operation
+  if (firstNumber !== '' && secondNumber !== '') {
+    calculate();
+    if (result === '') {
+      return;   // dividing by zero: calculate() showed the message and reset
+    }
+    firstNumber = result;
+    operation = newOperation;
     updateScreen();
-  }
-}
-
-// Functions for the operation buttons(+, -, /, *)
-
-function handleAddition() {
-  if (firstNumber && secondNumber) {
-    calcResult();
     return;
   }
 
   if (result !== '') {
+    // Right after =: start from the answer
     firstNumber = result;
-    operation = '+';
-    updateScreen(operation);
+    operation = newOperation;
   } else if (firstNumber !== '') {
-    operation = '+';
-    updateScreen(operation);
+    operation = newOperation;
   }
+  updateScreen();
 }
 
-function handleSubtraction() {
-  if (firstNumber && secondNumber) {
-    calcResult();
+// =
+function handleEqual() {
+  // Nothing to calculate yet (no operator, or no second number): leave the screen as it is
+  if (operation === '' || secondNumber === '') {
     return;
   }
-  if (result !== '') {
-    firstNumber = result;
-    operation = '-';
-    updateScreen(operation);
-  } else if (firstNumber !== '') {
-    operation = '-';
-    updateScreen(operation);
-  }
+  calculate();
+  // Start fresh; the answer stays in result in case an operation follows
+  firstNumber = '';
+  operation = '';
 }
 
-function handleDivision() {
-  if (firstNumber && secondNumber) {
-    calcResult();
-    return;
+// Backspace key: remove the last character of the number being typed
+function handleBackspace() {
+  if (secondNumber !== '') {
+    secondNumber = secondNumber.slice(0, -1);
+  } else if (operation === '' && typeof firstNumber === 'string') {
+    firstNumber = firstNumber.slice(0, -1);
   }
-  if (result !== '') {
-    firstNumber = result;
-    operation = '/';
-    updateScreen(operation);
-  } else if (firstNumber !== '') {
-    operation = '/';
-    updateScreen(operation);
-  }
-}
-function handleMultiplication() {
-  if (firstNumber && secondNumber) {
-    calcResult();
-    return;
-  }
-  if (result !== '') {
-    firstNumber = result;
-    operation = 'x';
-    updateScreen(operation);
-  } else if (firstNumber !== '') {
-    operation = 'x';
-    updateScreen(operation);
-  }
+  updateScreen();
 }
 
-// Function for the clear button
+// C
 function clearScreen() {
-  document.querySelector('#screen').innerText = '';
+  screen.innerText = '';
   firstNumber = '';
   operation = '';
   secondNumber = '';
   result = '';
 }
 
-//Event Listeners that call the functions
-one.addEventListener('click', handleNumberOne);
-two.addEventListener('click', handleNumberTwo);
-three.addEventListener('click', handleNumberThree);
-four.addEventListener('click', handleNumberFour);
-five.addEventListener('click', handleNumberFive);
-six.addEventListener('click', handleNumberSix);
-seven.addEventListener('click', handleNumberSeven);
-eight.addEventListener('click', handleNumberEight);
-nine.addEventListener('click', handleNumberNine);
-zero.addEventListener('click', handleNumberZero);
-add.addEventListener('click', handleAddition);
-subtract.addEventListener('click', handleSubtraction);
-multiply.addEventListener('click', handleMultiplication);
-divide.addEventListener('click', handleDivision);
-decimal.addEventListener('click', handleDecimal);
-clear.addEventListener('click', clearScreen);
-equal.addEventListener('click', calcResult2);
+// Computers store decimals in binary, so 0.1 + 0.2 comes out as
+// 0.30000000000000004. Showing 12 significant digits displays 0.3.
+// Only the display is rounded; the full value is kept for the next step,
+// so 1 / 3 x 3 still comes out as 1.
+function formatNumber(number) {
+  return String(Number(number.toPrecision(12)));
+}
 
-// Function that calculates the expression, then displays the result on the screen
-
-function calcResult() {
-  let a = Number(firstNumber);
-  let b = Number(secondNumber);
-
-  // CLEARS SECOND NUMBER VARIABLE
+// Work out firstNumber (operation) secondNumber, store and show it
+function calculate() {
+  const a = Number(firstNumber);
+  const b = Number(secondNumber);
   secondNumber = '';
 
   if (operation === '+') {
@@ -266,45 +139,76 @@ function calcResult() {
   } else if (operation === 'x') {
     result = a * b;
   } else if (operation === '/') {
+    if (b === 0) {
+      clearScreen();
+      screen.innerText = "Can't divide by 0";
+      return;
+    }
     result = a / b;
   }
 
-  document.querySelector('#screen').innerText = result;
-
-  //CLEARS THE FIRST NUMBER VARIABLE
-  firstNumber = result;
-
-  if (document.querySelectorAll('.buttons').clicked === true) {
-    firstNumber = '';
-  }
+  screen.innerText = formatNumber(result);
 }
-function calcResult2() {
-  let a = Number(firstNumber);
-  let b = Number(secondNumber);
 
-  // CLEARS SECOND NUMBER VARIABLE
-  secondNumber = '';
+// ----- Event listeners -----
 
-  if (operation === '+') {
-    result = a + b;
-  } else if (operation === '-') {
-    result = a - b;
-  } else if (operation === 'x') {
-    result = a * b;
-  } else if (operation === '/') {
-    result = a / b;
-  }
-
-  document.querySelector('#screen').innerText = result;
-
-  //CLEARS THE FIRST NUMBER VARIABLE
-  firstNumber = '';
-
-  //CLEARS THE OPERATION VARIABLE
-
-  operation = '';
-
-  if (document.querySelectorAll('.buttons').clicked === true) {
-    firstNumber = '';
-  }
+// Each button's id says what it does
+const digitButtons = {
+  zero: '0', one: '1', two: '2', three: '3', four: '4',
+  five: '5', six: '6', seven: '7', eight: '8', nine: '9',
+};
+for (const [id, digit] of Object.entries(digitButtons)) {
+  document.getElementById(id).addEventListener('click', function () {
+    handleDigit(digit);
+  });
 }
+
+const operationButtons = { add: '+', subtract: '-', multiply: 'x', divide: '/' };
+for (const [id, symbol] of Object.entries(operationButtons)) {
+  document.getElementById(id).addEventListener('click', function () {
+    handleOperation(symbol);
+  });
+}
+
+document.getElementById('decimal').addEventListener('click', handleDecimal);
+document.getElementById('clear').addEventListener('click', clearScreen);
+document.getElementById('equal').addEventListener('click', handleEqual);
+
+// ----- Keyboard (added in 2026) -----
+// Type with the keyboard as well as clicking. Each key "presses" the
+// matching on-screen button, so it lights up the same way.
+
+const KEY_TO_BUTTON = {
+  '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four',
+  '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine',
+  '.': 'decimal', ',': 'decimal',
+  '+': 'add', '-': 'subtract', '*': 'multiply', 'x': 'multiply', 'X': 'multiply', '/': 'divide',
+  'Enter': 'equal', '=': 'equal',
+  'Escape': 'clear', 'c': 'clear', 'C': 'clear',
+};
+
+function handleKeyDown(event) {
+  if (event.ctrlKey || event.metaKey || event.altKey) {
+    return;
+  }
+  if (event.key === 'Backspace') {
+    event.preventDefault();
+    handleBackspace();
+    return;
+  }
+  const id = KEY_TO_BUTTON[event.key];
+  if (!id) {
+    return;
+  }
+  // Stop / from opening the browser's quick find, and Enter from also
+  // pressing whichever button has focus
+  event.preventDefault();
+  const button = document.getElementById(id);
+  button.click();
+  button.classList.add('pressed');
+  setTimeout(function () {
+    button.classList.remove('pressed');
+  }, 120);
+}
+
+document.addEventListener('keydown', handleKeyDown);
