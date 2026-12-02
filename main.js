@@ -40,6 +40,7 @@ const equal = document.querySelector('#equal');
 // Functions for each number button and the decimal button.(0-9)
 
 function handleNumberOne() {
+  result = '';
   //if statement to ensure the second number considered
   //for evaluation can be updated for calculation
   if (operation !== '') {
@@ -151,6 +152,7 @@ function handleNumberZero() {
 }
 
 function handleDecimal() {
+  result = '';
   if (operation !== '') {
     secondNumber += '.';
     updateScreen();
