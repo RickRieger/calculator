@@ -285,6 +285,11 @@ function calcResult() {
   }
 }
 function calcResult2() {
+  // Nothing to calculate yet (no operator, or no second number): leave the screen as it is
+  if (operation === '' || secondNumber === '') {
+    return;
+  }
+
   let a = Number(firstNumber);
   let b = Number(secondNumber);
 
