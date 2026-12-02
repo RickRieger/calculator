@@ -153,11 +153,16 @@ function handleNumberZero() {
 
 function handleDecimal() {
   result = '';
+  // Only one decimal point per number: 1.2.3 is not a number
   if (operation !== '') {
-    secondNumber += '.';
+    if (!String(secondNumber).includes('.')) {
+      secondNumber += '.';
+    }
     updateScreen();
   } else {
-    firstNumber += '.';
+    if (!String(firstNumber).includes('.')) {
+      firstNumber += '.';
+    }
     updateScreen();
   }
 }
